@@ -497,6 +497,12 @@ const char * const lookupTableSwashType[] = {
     "NONE", "PASSTHROUGH", "CP120", "CP135", "CP140", "FP90L", "FP90V",
 };
 
+#ifdef USE_SMARTFUEL
+const char * const lookupTableSmartFuelSource[] = {
+    "CURRENT", "VOLTAGE",
+};
+#endif
+
 const char * const lookupTableTelemMode[] = {
     "NATIVE", "CUSTOM",
 };
@@ -623,6 +629,9 @@ const lookupTableEntry_t lookupTables[] = {
 
     LOOKUP_TABLE_ENTRY(lookupTableRescueMode),
     LOOKUP_TABLE_ENTRY(lookupTableSwashType),
+#ifdef USE_SMARTFUEL
+    LOOKUP_TABLE_ENTRY(lookupTableSmartFuelSource),
+#endif
     LOOKUP_TABLE_ENTRY(lookupTableTelemMode),
     LOOKUP_TABLE_ENTRY(lookupTablePullMode),
     LOOKUP_TABLE_ENTRY(lookupTableEdgeMode),
@@ -1236,6 +1245,15 @@ const clivalue_t valueTable[] = {
     // Set to 10 to show a tenth of your capacity drawn.
     // Set to $size_of_battery to get a percentage of battery used.
     { "mavlink_mah_as_heading_divisor", VAR_UINT16 | MASTER_VALUE, .config.minmaxUnsigned = { 0, 30000 }, PG_TELEMETRY_CONFIG, offsetof(telemetryConfig_t, mavlink_mah_as_heading_divisor) },
+#endif
+#ifdef USE_SMARTFUEL
+    { "smartfuel",                  VAR_UINT8  | MASTER_VALUE | MODE_LOOKUP, .config.lookup = { TABLE_OFF_ON }, PG_TELEMETRY_CONFIG, offsetof(telemetryConfig_t, smartfuel) },
+    { "smartfuel_source",           VAR_UINT8  | MASTER_VALUE | MODE_LOOKUP, .config.lookup = { TABLE_SMARTFUEL_SOURCE }, PG_TELEMETRY_CONFIG, offsetof(telemetryConfig_t, smartfuel_source) },
+    { "smartfuel_stabilize_delay",  VAR_UINT16 | MASTER_VALUE, .config.minmaxUnsigned = { 0, SMARTFUEL_STABILIZE_DELAY_MAX_MS }, PG_TELEMETRY_CONFIG, offsetof(telemetryConfig_t, smartfuel_params[SMARTFUEL_PARAM_STABILIZE_DELAY_MS]) },
+    { "smartfuel_stable_window",    VAR_UINT16 | MASTER_VALUE, .config.minmaxUnsigned = { 0, SMARTFUEL_STABLE_WINDOW_MAX_CV }, PG_TELEMETRY_CONFIG, offsetof(telemetryConfig_t, smartfuel_params[SMARTFUEL_PARAM_STABLE_WINDOW_CV]) },
+    { "smartfuel_voltage_fall_limit", VAR_UINT16 | MASTER_VALUE, .config.minmaxUnsigned = { 0, SMARTFUEL_VOLTAGE_FALL_LIMIT_MAX_CVPS }, PG_TELEMETRY_CONFIG, offsetof(telemetryConfig_t, smartfuel_params[SMARTFUEL_PARAM_VOLTAGE_FALL_CVPS]) },
+    { "smartfuel_fuel_drop_rate",   VAR_UINT16 | MASTER_VALUE, .config.minmaxUnsigned = { 0, SMARTFUEL_FUEL_DROP_RATE_MAX_TENTHS_PERCENT_PER_S }, PG_TELEMETRY_CONFIG, offsetof(telemetryConfig_t, smartfuel_params[SMARTFUEL_PARAM_FUEL_DROP_TENTHS_PERCENT_PER_S]) },
+    { "smartfuel_sag_multiplier",   VAR_UINT16 | MASTER_VALUE, .config.minmaxUnsigned = { 0, SMARTFUEL_SAG_MULTIPLIER_MAX_PERCENT }, PG_TELEMETRY_CONFIG, offsetof(telemetryConfig_t, smartfuel_params[SMARTFUEL_PARAM_SAG_MULTIPLIER_PERCENT]) },
 #endif
     { "crsf_telemetry_mode",         VAR_UINT8  | MASTER_VALUE | MODE_LOOKUP, .config.lookup = { TABLE_TELEM_MODE }, PG_TELEMETRY_CONFIG, offsetof(telemetryConfig_t, crsf_telemetry_mode) },
     { "crsf_telemetry_link_rate",    VAR_UINT16 | MASTER_VALUE, .config.minmaxUnsigned = { 0, 50000 }, PG_TELEMETRY_CONFIG, offsetof(telemetryConfig_t, crsf_telemetry_link_rate) },
